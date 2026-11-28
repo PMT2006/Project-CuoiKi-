@@ -3,6 +3,7 @@ package com.example.projectcuoikiltdd;
 import android.app.DatePickerDialog;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -15,18 +16,41 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.example.projectcuoikiltdd.data.entity.ChuyenDi;
+import com.example.projectcuoikiltdd.utils.UserSession;
+import com.example.projectcuoikiltdd.viewmodel.ChuyenDiViewModel;
+
+import java.text.DecimalFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 public class TaoChuyenDiActivity extends AppCompatActivity {
 
+    public static final String EXTRA_TRIP_ID = "extra_trip_id";
+
+    private static final String STATE_MONTH = "calendarMonth";
+    private static final String STATE_START_DATE = "startDate";
+    private static final String STATE_END_DATE = "endDate";
+
     private ImageView btnBack, imgAiCheckbox;
-    private EditText edtTripName, edtDestination, edtTripNote, edtBudget;
+    private EditText edtTripName, edtDestination, edtBudget, edtTripNote;
     private TextView chipDalat, chipNinhBinh, chipPhuQuoc, chipHaGiang, chipSapa;
     private LinearLayout boxStartDate, boxEndDate, boxAiSuggest;
-    private TextView tvStartDate, tvEndDate, tvDurationBadge;
+    private TextView tvStartDate, tvEndDate, tvDurationBadge, tvHeaderTitle;
     private Button btnSaveTrip;
 
-    private int startDay = 15, endDay = 17;
-    private boolean isAiEnabled = true; // Mặc định bật gợi ý AI
+    private MonthCalendar calendar;
+    private Calendar startDate;
+    private Calendar endDate;
+    private boolean isAiEnabled = true;
+
+    private ChuyenDiViewModel viewModel;
+    private UserSession userSession;
+    private int editingTripId = -1;
+    private ChuyenDi editingTrip;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,18 +64,30 @@ public class TaoChuyenDiActivity extends AppCompatActivity {
             return insets;
         });
 
+        viewModel = new ViewModelProvider(this).get(ChuyenDiViewModel.class);
+        userSession = UserSession.getInstance(this);
+
         anhXaView();
         xuLyChonDiemDen();
-        xuLyChonNgay();
+        setupCalendar(savedInstanceState);
         xuLyNutBam();
+
+        if (getIntent() != null && getIntent().hasExtra(EXTRA_TRIP_ID)) {
+            editingTripId = getIntent().getIntExtra(EXTRA_TRIP_ID, -1);
+            if (editingTripId > 0) {
+                setupEditMode();
+            }
+        }
     }
 
     private void anhXaView() {
         btnBack = findViewById(R.id.btn_back);
+        tvHeaderTitle = findViewById(R.id.tv_start_date); // Default header text view is inside relative layout or custom
         edtTripName = findViewById(R.id.edt_trip_name);
         edtDestination = findViewById(R.id.edt_destination);
-        edtTripNote = findViewById(R.id.edt_trip_note);
         edtBudget = findViewById(R.id.edt_budget);
+        edtTripNote = findViewById(R.id.edt_trip_note);
+        btnSaveTrip = findViewById(R.id.btn_save_trip);
 
         chipDalat = findViewById(R.id.chip_dalat);
         chipNinhBinh = findViewById(R.id.chip_ninhbinh);
@@ -67,7 +103,38 @@ public class TaoChuyenDiActivity extends AppCompatActivity {
 
         boxAiSuggest = findViewById(R.id.box_ai_suggest);
         imgAiCheckbox = findViewById(R.id.img_ai_checkbox);
-        btnSaveTrip = findViewById(R.id.btn_save_trip);
+    }
+
+    private void setupEditMode() {
+        btnSaveTrip.setText("Cập Nhật Chuyến Đi");
+        viewModel.getById(editingTripId).observe(this, trip -> {
+            if (trip != null && editingTrip == null) {
+                editingTrip = trip;
+                if (edtTripName != null && trip.getTenChuyenDi() != null) {
+                    edtTripName.setText(trip.getTenChuyenDi());
+                }
+                if (edtDestination != null && trip.getDiaChi() != null) {
+                    edtDestination.setText(trip.getDiaChi());
+                }
+                if (edtBudget != null && trip.getChiPhiDuKien() > 0) {
+                    DecimalFormat df = new DecimalFormat("#");
+                    edtBudget.setText(df.format(trip.getChiPhiDuKien()));
+                }
+                if (edtTripNote != null && trip.getGhiChu() != null) {
+                    edtTripNote.setText(trip.getGhiChu());
+                }
+
+                if (trip.getNgayBatDau() > 0) {
+                    startDate = Calendar.getInstance();
+                    startDate.setTimeInMillis(trip.getNgayBatDau());
+                }
+                if (trip.getNgayKetThuc() > 0) {
+                    endDate = Calendar.getInstance();
+                    endDate.setTimeInMillis(trip.getNgayKetThuc());
+                }
+                showDates(startDate != null ? startDate : MonthCalendar.today());
+            }
+        });
     }
 
     private void xuLyChonDiemDen() {
@@ -94,36 +161,94 @@ public class TaoChuyenDiActivity extends AppCompatActivity {
         edtDestination.setText(fullLocation);
     }
 
-    private void xuLyChonNgay() {
-        boxStartDate.setOnClickListener(v -> {
-            DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-                startDay = dayOfMonth;
-                tvStartDate.setText(String.format("%02d/%02d/%d", dayOfMonth, month + 1, year));
-                capNhatSoNgayDem();
-            }, 2026, 10, startDay);
-            dialog.show();
-        });
+    private void setupCalendar(Bundle state) {
+        calendar = new MonthCalendar(findViewById(R.id.tv_cal_month),
+                findViewById(R.id.createTripCalendarDays), findViewById(R.id.btn_cal_prev),
+                findViewById(R.id.btn_cal_next), this::selectCalendarDay);
 
-        boxEndDate.setOnClickListener(v -> {
-            DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-                endDay = dayOfMonth;
-                tvEndDate.setText(String.format("%02d/%02d/%d", dayOfMonth, month + 1, year));
-                capNhatSoNgayDem();
-            }, 2026, 10, endDay);
-            dialog.show();
-        });
+        startDate = MonthCalendar.restoreDate(state, STATE_START_DATE);
+        endDate = MonthCalendar.restoreDate(state, STATE_END_DATE);
+        Calendar month = MonthCalendar.restoreDate(state, STATE_MONTH);
+        showDates(month != null ? month : MonthCalendar.today());
+
+        boxStartDate.setOnClickListener(v -> openDatePicker(true));
+        boxEndDate.setOnClickListener(v -> openDatePicker(false));
     }
 
-    private void capNhatSoNgayDem() {
-        int days = Math.max(1, endDay - startDay + 1);
-        int nights = Math.max(0, days - 1);
-        tvDurationBadge.setText(days + " ngày " + nights + " đêm");
+    private void selectCalendarDay(Calendar day) {
+        if (startDate == null || endDate != null || day.before(startDate)) {
+            startDate = day;
+            endDate = null;
+        } else {
+            endDate = day;
+        }
+        showDates(day);
+    }
+
+    private void openDatePicker(boolean isStartDate) {
+        Calendar initial = isStartDate ? startDate : endDate;
+        if (initial == null) {
+            initial = !isStartDate && startDate != null ? startDate : MonthCalendar.today();
+        }
+
+        DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, day) -> {
+            Calendar selected = MonthCalendar.date(year, month, day);
+            if (isStartDate) {
+                startDate = selected;
+                if (endDate != null && endDate.before(startDate)) {
+                    endDate = null;
+                }
+            } else {
+                endDate = selected;
+            }
+            showDates(selected);
+        }, initial.get(Calendar.YEAR), initial.get(Calendar.MONTH),
+                initial.get(Calendar.DAY_OF_MONTH));
+
+        if (!isStartDate && startDate != null) {
+            Calendar minimum = Calendar.getInstance();
+            minimum.clear();
+            minimum.set(startDate.get(Calendar.YEAR), startDate.get(Calendar.MONTH),
+                    startDate.get(Calendar.DAY_OF_MONTH));
+            dialog.getDatePicker().setMinDate(minimum.getTimeInMillis());
+        }
+        dialog.show();
+    }
+
+    private void showDates(Calendar month) {
+        calendar.show(month, startDate, endDate);
+        tvStartDate.setText(formatDate(startDate));
+        tvEndDate.setText(formatDate(endDate));
+
+        boolean rangeSelected = startDate != null && endDate != null;
+        tvDurationBadge.setVisibility(rangeSelected ? View.VISIBLE : View.GONE);
+        if (rangeSelected) {
+            long nights = TimeUnit.MILLISECONDS.toDays(
+                    endDate.getTimeInMillis() - startDate.getTimeInMillis());
+            tvDurationBadge.setText(getString(R.string.trip_duration_value, nights + 1, nights));
+        }
+    }
+
+    private String formatDate(Calendar date) {
+        if (date == null) {
+            return null;
+        }
+        return String.format(Locale.getDefault(), "%02d/%02d/%d",
+                date.get(Calendar.DAY_OF_MONTH), date.get(Calendar.MONTH) + 1,
+                date.get(Calendar.YEAR));
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        MonthCalendar.saveDate(outState, STATE_MONTH, calendar.getVisibleMonth());
+        MonthCalendar.saveDate(outState, STATE_START_DATE, startDate);
+        MonthCalendar.saveDate(outState, STATE_END_DATE, endDate);
     }
 
     private void xuLyNutBam() {
         btnBack.setOnClickListener(v -> finish());
 
-        // Bấm bật/tắt Trợ lý AI Việt Hành
         boxAiSuggest.setOnClickListener(v -> {
             isAiEnabled = !isAiEnabled;
             if (isAiEnabled) {
@@ -133,15 +258,84 @@ public class TaoChuyenDiActivity extends AppCompatActivity {
             }
         });
 
-        btnSaveTrip.setOnClickListener(v -> {
-            String tripName = edtTripName.getText().toString().trim();
-            if (tripName.isEmpty()) {
-                Toast.makeText(this, "Vui lòng nhập tên chuyến đi!", Toast.LENGTH_SHORT).show();
+        if (btnSaveTrip != null) {
+            btnSaveTrip.setOnClickListener(v -> saveTrip());
+        }
+    }
+
+    private void saveTrip() {
+        String tripName = edtTripName != null ? edtTripName.getText().toString().trim() : "";
+        String destination = edtDestination != null ? edtDestination.getText().toString().trim() : "";
+        String budgetRaw = edtBudget != null ? edtBudget.getText().toString().trim() : "";
+        String note = edtTripNote != null ? edtTripNote.getText().toString().trim() : "";
+
+        if (tripName.isEmpty()) {
+            if (edtTripName != null) {
+                edtTripName.setError("Vui lòng nhập tên chuyến đi!");
+                edtTripName.requestFocus();
+            }
+            Toast.makeText(this, "Vui lòng nhập tên chuyến đi!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (destination.isEmpty()) {
+            if (edtDestination != null) {
+                edtDestination.setError("Vui lòng nhập điểm đến!");
+                edtDestination.requestFocus();
+            }
+            Toast.makeText(this, "Vui lòng nhập điểm đến / tỉnh thành!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (startDate == null || endDate == null) {
+            Toast.makeText(this, "Vui lòng chọn ngày bắt đầu và kết thúc!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (endDate.before(startDate)) {
+            Toast.makeText(this, "Ngày kết thúc không được trước ngày bắt đầu!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double budget = 0;
+        if (!budgetRaw.isEmpty()) {
+            String cleanBudget = budgetRaw.replaceAll("[^0-9.]", "");
+            try {
+                if (!cleanBudget.isEmpty()) {
+                    budget = Double.parseDouble(cleanBudget);
+                }
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Ngân sách không hợp lệ!", Toast.LENGTH_SHORT).show();
                 return;
             }
-            String aiStatus = isAiEnabled ? " (Có gợi ý AI)" : "";
-            Toast.makeText(this, "Đã tạo chuyến đi: " + tripName + aiStatus, Toast.LENGTH_SHORT).show();
-            finish();
-        });
+        }
+
+        int currentUserId = userSession.getCurrentUserId(this);
+
+        if (editingTrip != null) {
+            editingTrip.setTenChuyenDi(tripName);
+            editingTrip.setDiaChi(destination);
+            editingTrip.setNgayBatDau(startDate.getTimeInMillis());
+            editingTrip.setNgayKetThuc(endDate.getTimeInMillis());
+            editingTrip.setChiPhiDuKien(budget);
+            editingTrip.setGhiChu(note);
+
+            viewModel.update(editingTrip);
+            Toast.makeText(this, "Đã cập nhật chuyến đi!", Toast.LENGTH_SHORT).show();
+        } else {
+            ChuyenDi newTrip = new ChuyenDi(
+                    currentUserId,
+                    tripName,
+                    destination,
+                    startDate.getTimeInMillis(),
+                    endDate.getTimeInMillis(),
+                    budget,
+                    note
+            );
+            viewModel.insert(newTrip);
+            Toast.makeText(this, "Đã tạo chuyến đi mới thành công!", Toast.LENGTH_SHORT).show();
+        }
+
+        finish();
     }
 }
