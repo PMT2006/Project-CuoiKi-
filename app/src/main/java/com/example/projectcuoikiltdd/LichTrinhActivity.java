@@ -21,11 +21,17 @@ import com.example.projectcuoikiltdd.data.entity.ChuyenDi;
 import com.example.projectcuoikiltdd.utils.UserSession;
 import com.example.projectcuoikiltdd.viewmodel.ChuyenDiViewModel;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
 
 public class LichTrinhActivity extends AppCompatActivity {
     private static final String STATE_MONTH = "calendarMonth";
     private static final String STATE_DAY = "calendarDay";
+    private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
 
     private MonthCalendar calendar;
     private Calendar selectedDay;
@@ -35,6 +41,7 @@ public class LichTrinhActivity extends AppCompatActivity {
     private ChuyenDiAdapter adapter;
     private ChuyenDiViewModel viewModel;
     private UserSession userSession;
+    private List<ChuyenDi> allTrips;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +62,20 @@ public class LichTrinhActivity extends AppCompatActivity {
                 startActivity(new Intent(this, TaoChuyenDiActivity.class)));
         findViewById(R.id.itineraryDiscover).setOnClickListener(v ->
                 startActivity(new Intent(this, TimKiemActivity.class)));
+        View imgAvatar = findViewById(R.id.img_avatar);
+        if (imgAvatar != null) {
+            imgAvatar.setOnClickListener(v ->
+                    startActivity(new Intent(this, ProfileActivity.class)));
+        }
+
+        View btnFilterTrips = findViewById(R.id.btn_filter_trips);
+        if (btnFilterTrips != null) {
+            btnFilterTrips.setOnClickListener(v -> {
+                selectedDay = null;
+                showCalendarSelection(calendar.getVisibleMonth());
+                filterTripsBySelectedDay(null);
+            });
+        }
 
         setupRecyclerView();
         setupCalendar(savedInstanceState);
@@ -77,14 +98,62 @@ public class LichTrinhActivity extends AppCompatActivity {
     private void observeTrips() {
         int currentUserId = userSession.getCurrentUserId(this);
         viewModel.getByNguoiDung(currentUserId).observe(this, tripList -> {
+            allTrips = tripList;
             if (adapter != null) {
                 adapter.setTripList(tripList);
+            }
+            if (calendar != null) {
+                calendar.setTripList(tripList);
             }
             if (tvFilterLabel != null) {
                 int count = tripList != null ? tripList.size() : 0;
                 tvFilterLabel.setText("Tất cả (" + count + ")");
             }
+            if (selectedDay != null) {
+                filterTripsBySelectedDay(selectedDay);
+            }
         });
+    }
+
+    private void filterTripsBySelectedDay(Calendar day) {
+        if (allTrips == null || adapter == null) return;
+        if (day == null) {
+            adapter.setTripList(allTrips);
+            if (tvFilterLabel != null) {
+                tvFilterLabel.setText("Tất cả (" + allTrips.size() + ")");
+            }
+            return;
+        }
+
+        long dayTime = day.getTimeInMillis();
+        List<ChuyenDi> filtered = new ArrayList<>();
+        for (ChuyenDi trip : allTrips) {
+            if (trip.getNgayBatDau() <= 0 || trip.getNgayKetThuc() <= 0) continue;
+            Calendar sCal = new GregorianCalendar(UTC, Locale.ROOT);
+            sCal.setTimeInMillis(trip.getNgayBatDau());
+            sCal.set(Calendar.HOUR_OF_DAY, 0);
+            sCal.set(Calendar.MINUTE, 0);
+            sCal.set(Calendar.SECOND, 0);
+            sCal.set(Calendar.MILLISECOND, 0);
+
+            Calendar eCal = new GregorianCalendar(UTC, Locale.ROOT);
+            eCal.setTimeInMillis(trip.getNgayKetThuc());
+            eCal.set(Calendar.HOUR_OF_DAY, 23);
+            eCal.set(Calendar.MINUTE, 59);
+            eCal.set(Calendar.SECOND, 59);
+            eCal.set(Calendar.MILLISECOND, 999);
+
+            if (dayTime >= sCal.getTimeInMillis() && dayTime <= eCal.getTimeInMillis()) {
+                filtered.add(trip);
+            }
+        }
+
+        adapter.setTripList(filtered);
+        if (tvFilterLabel != null) {
+            int dayNumber = day.get(Calendar.DAY_OF_MONTH);
+            int monthNumber = day.get(Calendar.MONTH) + 1;
+            tvFilterLabel.setText("Ngày " + dayNumber + "/" + monthNumber + " (" + filtered.size() + ")");
+        }
     }
 
     private void onEditTrip(ChuyenDi trip) {
@@ -113,6 +182,7 @@ public class LichTrinhActivity extends AppCompatActivity {
                 findViewById(R.id.btn_next_month), day -> {
                     selectedDay = day;
                     showCalendarSelection(day);
+                    filterTripsBySelectedDay(day);
                 });
 
         Calendar today = MonthCalendar.today();

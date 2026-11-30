@@ -11,15 +11,17 @@ import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
+import com.example.projectcuoikiltdd.data.entity.ChuyenDi;
+
 import java.util.Calendar;
 import java.util.GregorianCalendar;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.function.Consumer;
 
 final class MonthCalendar {
     private static final int DAYS_PER_WEEK = 7;
-    // UTC keeps date-only comparisons and durations independent of daylight saving time.
     private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
 
     private final TextView title;
@@ -29,6 +31,7 @@ final class MonthCalendar {
     private final Calendar visibleMonth = (Calendar) today.clone();
     private Calendar startDate;
     private Calendar endDate;
+    private List<ChuyenDi> tripList;
 
     MonthCalendar(TextView title, LinearLayout grid, View previous, View next,
                   Consumer<Calendar> onDaySelected) {
@@ -43,6 +46,11 @@ final class MonthCalendar {
 
     Calendar getVisibleMonth() {
         return (Calendar) visibleMonth.clone();
+    }
+
+    void setTripList(List<ChuyenDi> tripList) {
+        this.tripList = tripList;
+        render();
     }
 
     void show(Calendar month, Calendar startDate, Calendar endDate) {
@@ -92,6 +100,32 @@ final class MonthCalendar {
         boolean isToday = date.equals(today);
         boolean inMonth = date.get(Calendar.MONTH) == visibleMonth.get(Calendar.MONTH);
 
+        boolean hasTrip = false;
+        if (tripList != null && !tripList.isEmpty()) {
+            long cellTime = date.getTimeInMillis();
+            for (ChuyenDi trip : tripList) {
+                if (trip.getNgayBatDau() <= 0 || trip.getNgayKetThuc() <= 0) continue;
+                Calendar startCal = new GregorianCalendar(UTC, Locale.ROOT);
+                startCal.setTimeInMillis(trip.getNgayBatDau());
+                startCal.set(Calendar.HOUR_OF_DAY, 0);
+                startCal.set(Calendar.MINUTE, 0);
+                startCal.set(Calendar.SECOND, 0);
+                startCal.set(Calendar.MILLISECOND, 0);
+
+                Calendar endCal = new GregorianCalendar(UTC, Locale.ROOT);
+                endCal.setTimeInMillis(trip.getNgayKetThuc());
+                endCal.set(Calendar.HOUR_OF_DAY, 23);
+                endCal.set(Calendar.MINUTE, 59);
+                endCal.set(Calendar.SECOND, 59);
+                endCal.set(Calendar.MILLISECOND, 999);
+
+                if (cellTime >= startCal.getTimeInMillis() && cellTime <= endCal.getTimeInMillis()) {
+                    hasTrip = true;
+                    break;
+                }
+            }
+        }
+
         TextView cell = new TextView(context);
         cell.setGravity(Gravity.CENTER);
         cell.setTextSize(13);
@@ -99,6 +133,7 @@ final class MonthCalendar {
         cell.setContentDescription(context.getString(R.string.trip_calendar_full_date,
                 date.get(Calendar.DAY_OF_MONTH), date.get(Calendar.MONTH) + 1,
                 date.get(Calendar.YEAR)));
+
         int textColor = inMonth ? R.color.text_dark : R.color.text_gray;
         if (endpoint) {
             cell.setBackgroundResource(R.drawable.bg_pill_selected);
@@ -110,6 +145,15 @@ final class MonthCalendar {
         } else if (inRange) {
             cell.setBackgroundResource(R.drawable.bg_range_pill);
         }
+
+        if (hasTrip) {
+            int dotRes = isToday ? R.drawable.ic_dot_white : R.drawable.ic_dot_green;
+            cell.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, dotRes);
+            cell.setCompoundDrawablePadding(2);
+        } else {
+            cell.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+        }
+
         cell.setTextColor(ContextCompat.getColor(context, textColor));
         cell.setSelected(endpoint);
         cell.setFocusable(true);
