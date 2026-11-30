@@ -56,6 +56,7 @@ public class LichTrinhActivity extends AppCompatActivity {
         findViewById(R.id.itineraryDiscover).setOnClickListener(v ->
                 startActivity(new Intent(this, TimKiemActivity.class)));
 
+
         setupRecyclerView();
         setupCalendar(savedInstanceState);
         observeTrips();
