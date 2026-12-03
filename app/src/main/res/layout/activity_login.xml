@@ -22,13 +22,12 @@
 
         <ImageView
             android:id="@+id/imgLogo"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="@drawable/bg_tab_white"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_button_green"
             android:contentDescription="Logo Việt Hành"
-            android:padding="10dp"
-            android:src="@drawable/ic_logo_trees"
-            app:tint="#2E7D32" />
+            android:padding="8dp"
+            android:src="@drawable/ic_logo_trees" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -97,7 +96,7 @@
                     android:layout_width="0dp"
                     android:layout_height="36dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_tab_white"
+                    android:background="@drawable/bg_tab_active"
                     android:gravity="center"
                     android:orientation="horizontal">
 
@@ -106,7 +105,7 @@
                         android:layout_height="16dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_login"
-                        app:tint="#1B5E20" />
+                        app:tint="#FFFFFF" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -114,7 +113,7 @@
                         android:layout_marginStart="6dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="Đăng nhập"
-                        android:textColor="#1B5E20"
+                        android:textColor="#FFFFFF"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -174,7 +173,7 @@
                     android:textColor="#1B1B1B"
                     android:textColorHint="#7F8F82"
                     android:textSize="13sp"
-                    tools:hint="huong.nguyen@viethanh.vn" />
+                    tools:hint="" />
 
                 <ImageView
                     android:layout_width="18dp"
@@ -234,7 +233,7 @@
                     android:layout_centerVertical="true"
                     android:importantForAccessibility="no"
                     android:padding="12dp"
-                    android:src="@drawable/ic_visibility"
+                    android:src="@drawable/ic_visibility_off"
                     app:tint="#6B8A6E" />
             </RelativeLayout>
 
@@ -257,8 +256,8 @@
                         android:layout_height="wrap_content"
                         android:background="@null"
                         android:button="@null"
-                        android:clickable="false"
-                        android:focusable="false"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:drawableStart="@drawable/selector_checkbox"
                         android:minWidth="0dp"
                         android:minHeight="0dp"
@@ -418,47 +417,6 @@
                     android:textColor="#2E7D32"
                     android:textSize="15sp"
                     android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/loginCommunity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_note_card"
-            android:gravity="top"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_compass" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/login_community_title"
-                    android:textColor="@color/text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/login_community_body"
-                    android:textColor="@color/text_gray"
-                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
