@@ -26,6 +26,7 @@ public class Account {
 
     public interface Callback {
         void onSuccess();
+
         void onError(String message);
     }
 
@@ -38,19 +39,33 @@ public class Account {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
     // Getter
-    public String getAccountId() { return accountId; }
-    public String getUsername() { return username; }
-    public String getStatus() { return status; }
-    public Date getCreatedAcc() { return createdAcc; }
+    public String getAccountId() {
+        return accountId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public Date getCreatedAcc() {
+        return createdAcc;
+    }
+
     // Kiểm tra đăng nhập
     public boolean isLoggedIn() {
         return auth.getCurrentUser() != null;
     }
+
     // Lấy ID người dùng hiện tại
     public static String getCurrentUserId() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         return user != null ? user.getUid() : null;
     }
+
     // Thông báo lỗi
     private String error(Exception e, String message) {
         android.util.Log.e("Account", message, e);
@@ -66,6 +81,7 @@ public class Account {
         }
         return message + ": " + e.getMessage();
     }
+
     // 1. Đăng ký
     public void register(Customer customer, String password, Callback cb) {
         if (customer == null || customer.getEmail() == null
@@ -114,6 +130,7 @@ public class Account {
                 .addOnFailureListener(e ->
                         cb.onError(error(e, "Đăng ký thất bại")));
     }
+
     // 2. Đăng nhập
     public void login(String email, String password, Callback cb) {
         if (email == null || email.trim().isEmpty()
@@ -158,6 +175,7 @@ public class Account {
                 .addOnFailureListener(e ->
                         cb.onError(error(e, "Đăng nhập thất bại")));
     }
+
     // 3. Đăng xuất
     public void logout() {
         auth.signOut();
@@ -166,6 +184,7 @@ public class Account {
         status = null;
         createdAcc = null;
     }
+
     // 4. Đổi mật khẩu
     public void changePassword(String oldPass, String newPass, Callback cb) {
         FirebaseUser user = auth.getCurrentUser();
@@ -178,7 +197,7 @@ public class Account {
             return;
         }
         user.reauthenticate(
-                EmailAuthProvider.getCredential(user.getEmail(), oldPass))
+                        EmailAuthProvider.getCredential(user.getEmail(), oldPass))
                 .addOnSuccessListener(v ->
                         user.updatePassword(newPass)
                                 .addOnSuccessListener(x -> cb.onSuccess())
@@ -230,6 +249,13 @@ public class Account {
                 })
                 .addOnFailureListener(e ->
                         cb.onError(error(e, "Không thể khóa tài khoản")));
+    }
+
+    public void confirmReset(String oobCode, String newPassword, Callback cb) {
+        FirebaseAuth.getInstance()
+                .confirmPasswordReset(oobCode, newPassword)
+                .addOnSuccessListener(v -> cb.onSuccess())
+                .addOnFailureListener(e -> cb.onError("Liên kết không hợp lệ hoặc đã hết hạn"));
     }
 
 }
