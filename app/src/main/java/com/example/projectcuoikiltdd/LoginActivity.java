@@ -1,68 +1,153 @@
+
 package com.example.projectcuoikiltdd;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
+import android.util.Patterns;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-
-import com.example.projectcuoikiltdd.data.entity.NguoiDung;
-import com.example.projectcuoikiltdd.data.repository.NguoiDungRepository;
-import com.example.projectcuoikiltdd.utils.UserSession;
+import android.content.SharedPreferences;
+import android.widget.CheckBox;
 
 public class LoginActivity extends AppCompatActivity {
 
     private EditText edtEmail, edtPassword;
     private TextView btnLogin;
-    private NguoiDungRepository nguoiDungRepository;
-    private UserSession userSession;
+    private ImageView btnTogglePassword;
+
+    private boolean passwordVisible = false;
+
+    private final Account account = new Account();
+    private CheckBox cbRemember;
+    private SharedPreferences preferences;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        nguoiDungRepository = new NguoiDungRepository(getApplication());
-        userSession = UserSession.getInstance(this);
+        boolean remember = preferences.getBoolean("remember", false);
 
+        if (account.isLoggedIn()) {
+
+            if (remember) {
+                startActivity(new Intent(
+                        this,
+                        LichTrinhActivity.class
+                ));
+                finish();
+                return;
+            } else {
+                account.logout();
+            }
+        }
+
+        // Ánh xạ giao diện
         edtEmail = findViewById(R.id.edtLoginEmail);
         edtPassword = findViewById(R.id.edtLoginPassword);
         btnLogin = findViewById(R.id.btnLogin);
+        btnTogglePassword = findViewById(R.id.loginPasswordVisibility);
 
-        findViewById(R.id.tabRegister).setOnClickListener(v -> openRegistration());
-        findViewById(R.id.tvRegisterNow).setOnClickListener(v -> openRegistration());
+        // Bật / tắt xem mật khẩu
+        btnTogglePassword.setOnClickListener(v -> {
 
-        if (btnLogin != null) {
-            btnLogin.setOnClickListener(v -> handleLogin());
-        }
+            if (passwordVisible) {
+                edtPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                );
+
+                btnTogglePassword.setImageResource(R.drawable.ic_visibility_off
+                );
+                passwordVisible = false;
+
+            } else {
+                edtPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+
+                btnTogglePassword.setImageResource(R.drawable.ic_visibility);
+
+                passwordVisible = true;
+            }
+
+            edtPassword.setSelection(
+                    edtPassword.getText().length()
+            );
+        });
+
+        // Chuyển sang trang Quên mật khẩu
+        findViewById(R.id.tvForgot).setOnClickListener(v -> {
+            startActivity(new Intent(
+                    LoginActivity.this,
+                    ForgotPasswordActivity.class
+            ));
+        });
+
+        // Chuyển sang trang Đăng ký
+        findViewById(R.id.tabRegister).setOnClickListener(
+                v -> openRegistration()
+        );
+
+        findViewById(R.id.tvRegisterNow).setOnClickListener(
+                v -> openRegistration()
+        );
+
+        // Xử lý đăng nhập
+        btnLogin.setOnClickListener(v -> handleLogin());
     }
 
     private void handleLogin() {
-        String email = edtEmail != null ? edtEmail.getText().toString().trim() : "";
-        String password = edtPassword != null ? edtPassword.getText().toString().trim() : "";
 
+        String email = edtEmail.getText().toString().trim();
+        String password = edtPassword.getText().toString().trim();
+
+        // Kiểm tra email
         if (email.isEmpty()) {
-            if (edtEmail != null) edtEmail.setError("Vui lòng nhập Email!");
-            Toast.makeText(this, "Vui lòng nhập Email!", Toast.LENGTH_SHORT).show();
+            edtEmail.setError("Vui lòng nhập Email!");
+            edtEmail.requestFocus();
             return;
         }
 
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            edtEmail.setError("Email không hợp lệ!");
+            edtEmail.requestFocus();
+            return;
+        }
+
+        // Kiểm tra mật khẩu
         if (password.isEmpty()) {
-            if (edtPassword != null) edtPassword.setError("Vui lòng nhập mật khẩu!");
-            Toast.makeText(this, "Vui lòng nhập mật khẩu!", Toast.LENGTH_SHORT).show();
+            edtPassword.setError("Vui lòng nhập mật khẩu!");
+            edtPassword.requestFocus();
             return;
         }
 
-        nguoiDungRepository.dangNhap(email, password, new NguoiDungRepository.AuthCallback() {
+        // Gọi Account xử lý đăng nhập Firebase
+        account.login(email, password, new Account.Callback() {
+
             @Override
-            public void onSuccess(NguoiDung nguoiDung) {
+            public void onSuccess() {
+
                 runOnUiThread(() -> {
-                    userSession.saveUser(LoginActivity.this, nguoiDung);
-                    Toast.makeText(LoginActivity.this, "Đăng nhập thành công! Chào mừng " + nguoiDung.getHoTen(), Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(LoginActivity.this, LichTrinhActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+
+                    Toast.makeText(
+                            LoginActivity.this,
+                            "Đăng nhập thành công!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    Intent intent = new Intent(
+                            LoginActivity.this,
+                            LichTrinhActivity.class
+                    );
+
+                    intent.addFlags(
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                    Intent.FLAG_ACTIVITY_NEW_TASK
+                    );
+
                     startActivity(intent);
                     finish();
                 });
@@ -70,12 +155,22 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                runOnUiThread(() -> Toast.makeText(LoginActivity.this, message, Toast.LENGTH_SHORT).show());
+
+                runOnUiThread(() ->
+                        Toast.makeText(
+                                LoginActivity.this,
+                                message,
+                                Toast.LENGTH_SHORT
+                        ).show()
+                );
             }
         });
     }
 
     private void openRegistration() {
-        startActivity(new Intent(this, RegisterActivity.class));
+        startActivity(new Intent(
+                this,
+                RegisterActivity.class
+        ));
     }
 }

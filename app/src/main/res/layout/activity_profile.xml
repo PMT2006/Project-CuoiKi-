@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="#E9F7EA"
     android:orientation="vertical"
     tools:context=".ProfileActivity">
 
+    <!-- ===== TOP BAR ===== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="#FFFFFF"
+        android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -28,7 +29,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -43,21 +44,22 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Home"
-                android:textColor="#1B1B1B"
-                android:textSize="10sp" />
+                android:text="Hồ sơ cá nhân"
+                android:textColor="#5A6B5E"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:contentDescription="Thông báo"
+            android:padding="2dp"
             android:src="@drawable/ic_bell" />
 
         <ImageView
             android:layout_width="34dp"
             android:layout_height="34dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="14dp"
             android:background="@drawable/bg_circle_light"
             android:contentDescription="Ảnh đại diện"
             android:padding="7dp"
@@ -65,6 +67,7 @@
             app:tint="#2E7D32" />
     </LinearLayout>
 
+    <!-- ===== NỘI DUNG CUỘN ===== -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -77,68 +80,356 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="16dp">
+            android:paddingStart="14dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="20dp">
 
-            <!-- Thông tin hồ sơ -->
-            <LinearLayout
+            <!-- ===== THẺ HỒ SƠ ===== -->
+            <RelativeLayout
+                android:id="@+id/profileCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:padding="16dp">
 
-                <ImageView
-                    android:id="@+id/imgAvatar"
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_circle_light"
-                    android:contentDescription="Ảnh đại diện"
-                    android:padding="15dp"
-                    android:src="@drawable/ic_person"
-                    app:tint="@color/green_primary" />
+                <FrameLayout
+                    android:id="@+id/avatarWrap"
+                    android:layout_width="74dp"
+                    android:layout_height="74dp"
+                    android:layout_centerVertical="true">
+
+                    <ImageView
+                        android:id="@+id/imgAvatar"
+                        android:layout_width="66dp"
+                        android:layout_height="66dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_circle_light"
+                        android:contentDescription="Ảnh đại diện"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_person"
+                        app:tint="#2E7D32" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_circle_light"
+                        android:contentDescription="Đổi ảnh"
+                        android:padding="5dp"
+                        android:src="@drawable/ic_camera" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="bottom|end"
+                        android:contentDescription="Đã xác minh"
+                        android:src="@drawable/ic_verified" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_toStartOf="@id/btnEdit"
+                    android:layout_toEndOf="@id/avatarWrap"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Mai Linh"
+                    android:textColor="#111111"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvEmail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/tvName"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_toStartOf="@id/btnEdit"
+                    android:layout_toEndOf="@id/avatarWrap"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="mailinh.travel@gmail.com"
+                    android:textColor="#4F5F52"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/tvEmail"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_toEndOf="@id/avatarWrap"
+                    android:background="@drawable/bg_badge_bright"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="9dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp">
+
+                    <ImageView
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_eco" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="Phượt thủ Bạc"
+                        android:textColor="#1B5E20"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="• 8 hành trình"
+                        android:textColor="#6B7A6D"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnEdit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_alignTop="@id/tvName"
+                    android:background="@drawable/bg_badge_bright"
+                    android:drawableStart="@drawable/ic_edit"
+                    android:drawablePadding="4dp"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="6dp"
+                    android:text="Sửa"
+                    android:textColor="#2E7D32"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </RelativeLayout>
+
+            <!-- ===== THỐNG KÊ ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_field"
+                android:orientation="horizontal"
+                android:padding="6dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/home_profile"
-                        android:textColor="@color/text_dark"
-                        android:textSize="17sp"
+                        android:text="14"
+                        android:textColor="#1B5E20"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvName"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/text_dark"
-                        android:textSize="14sp"
-                        android:visibility="gone"
-                        tools:text="Mai Linh"
-                        tools:visibility="visible" />
+                        android:layout_marginTop="2dp"
+                        android:text="Điểm đã đi"
+                        android:textColor="#4F5F52"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tab_white"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
 
                     <TextView
-                        android:id="@+id/tvEmail"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_sub"
-                        android:textSize="12sp"
-                        android:visibility="gone"
-                        tools:text="mailinh.travel@gmail.com"
-                        tools:visibility="visible" />
+                        android:text="12"
+                        android:textColor="#1B5E20"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Đã lưu"
+                        android:textColor="#4F5F52"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="28"
+                        android:textColor="#1B5E20"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Đánh giá"
+                        android:textColor="#4F5F52"
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- ===== THẺ XANH DU LỊCH BỀN VỮNG ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_button_green"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        android:id="@+id/imgGreenIcon"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/bg_icon_glass"
+                        android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_eco"
+                        app:tint="#FFFFFF" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_toStartOf="@id/pointsBox"
+                        android:layout_toEndOf="@id/imgGreenIcon"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Thẻ Xanh Du Lịch Bền Vững"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Đóng góp du lịch có trách nhiệm"
+                            android:textColor="#C8F3CF"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/pointsBox"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/bg_points"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="450"
+                            android:textColor="#1B5E20"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Điểm"
+                            android:textColor="#1B5E20"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </RelativeLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Tích luỹ điểm xanh để đổi voucher vé tham quan di sản và tour trải nghiệm bản địa."
+                    android:textColor="#E3F5E5"
+                    android:textSize="12sp" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tiến độ lên Phượt thủ Vàng"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:text="450 / 600"
+                        android:textColor="#C8F3CF"
+                        android:textSize="10sp" />
+                </RelativeLayout>
+
+                <ProgressBar
+                    android:id="@+id/progressLevel"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="6dp"
+                    android:max="600"
+                    android:progress="450"
+                    android:progressDrawable="@drawable/bg_progress" />
+            </LinearLayout>
+
+            <!-- ===== QUẢN LÝ HÀNH TRÌNH ===== -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -193,13 +484,12 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_badge_bright"
                         android:paddingStart="8dp"
-                        android:paddingTop="2dp"
+                        android:paddingTop="3dp"
                         android:paddingEnd="8dp"
-                        android:paddingBottom="2dp"
+                        android:paddingBottom="3dp"
+                        android:text="2 sắp tới"
                         android:textColor="#1B5E20"
-                        android:textSize="10sp"
-                        tools:text="2 sắp tới"
-                        android:id="@+id/profileUpcomingCount" />
+                        android:textSize="10sp" />
 
                     <ImageView
                         android:layout_width="16dp"
@@ -249,13 +539,12 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_badge_bright"
                         android:paddingStart="8dp"
-                        android:paddingTop="2dp"
+                        android:paddingTop="3dp"
                         android:paddingEnd="8dp"
-                        android:paddingBottom="2dp"
+                        android:paddingBottom="3dp"
+                        android:text="12 địa điểm"
                         android:textColor="#4F5F52"
-                        android:textSize="10sp"
-                        tools:text="12 địa điểm"
-                        android:id="@+id/profileFavoriteCount" />
+                        android:textSize="10sp" />
 
                     <ImageView
                         android:layout_width="16dp"
@@ -305,13 +594,12 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_badge_bright"
                         android:paddingStart="8dp"
-                        android:paddingTop="2dp"
+                        android:paddingTop="3dp"
                         android:paddingEnd="8dp"
-                        android:paddingBottom="2dp"
+                        android:paddingBottom="3dp"
+                        android:text="28 nhận xét"
                         android:textColor="#4F5F52"
-                        android:textSize="10sp"
-                        tools:text="28 nhận xét"
-                        android:id="@+id/profilePostedReviewCount" />
+                        android:textSize="10sp" />
 
                     <ImageView
                         android:layout_width="16dp"
@@ -361,13 +649,12 @@
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_badge_bright"
                         android:paddingStart="8dp"
-                        android:paddingTop="2dp"
+                        android:paddingTop="3dp"
                         android:paddingEnd="8dp"
-                        android:paddingBottom="2dp"
+                        android:paddingBottom="3dp"
+                        android:text="18 tỉnh thành"
                         android:textColor="#4F5F52"
-                        android:textSize="10sp"
-                        tools:text="18 tỉnh thành"
-                        android:id="@+id/profileProvinceCount" />
+                        android:textSize="10sp" />
 
                     <ImageView
                         android:layout_width="16dp"
@@ -375,9 +662,9 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_chevron_right" />
                 </LinearLayout>
-
             </LinearLayout>
 
+            <!-- ===== TÀI KHOẢN & ỨNG DỤNG ===== -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -566,7 +853,6 @@
                         android:contentDescription="@null"
                         android:src="@drawable/ic_chevron_right" />
                 </LinearLayout>
-
             </LinearLayout>
 
             <!-- ===== ĐĂNG XUẤT ===== -->
@@ -576,6 +862,9 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="18dp"
                 android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:orientation="horizontal">
 
@@ -599,7 +888,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="18dp"
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
@@ -629,13 +918,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text=" Tự hào du lịch Việt "
+                    android:text="Tự hào du lịch Việt"
                     android:textColor="#6B7A6D"
                     android:textSize="10sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
+    <!-- ===== BOTTOM NAV ===== -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -645,6 +935,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#FFFFFF"
+        android:elevation="4dp"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -652,6 +943,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingTop="8dp"
@@ -678,6 +972,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingTop="8dp"
@@ -686,15 +983,15 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_place_nav"
+                android:contentDescription="Bản đồ"
+                android:src="@drawable/ic_map"
                 app:tint="#6B7A6D" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/place_tab_label"
+                android:text="Bản đồ"
                 android:textColor="#6B7A6D"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -704,6 +1001,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingTop="8dp"
@@ -730,6 +1030,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingTop="8dp"
@@ -756,6 +1059,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingTop="8dp"
@@ -774,8 +1080,9 @@
                 android:layout_marginTop="2dp"
                 android:text="Cá nhân"
                 android:textColor="#2E7D32"
-                android:textSize="10sp" android:textStyle="bold" />
+                android:textSize="10sp"
+                android:textStyle="bold" />
         </LinearLayout>
-
     </LinearLayout>
+
 </LinearLayout>
